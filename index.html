@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Bloom</title>
+<style>
+  :root { --bg: #f6ecf4; --ink: #4a3d55; --muted: #8a7b95; --card: #ffffffb3; --line: #4a3d5522; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17131b; --ink: #f1e8f5; --muted: #a596b0; --card: #ffffff0d; --line: #ffffff1f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; place-items: center; padding: 48px 16px; }
+  main { width: 100%; max-width: 760px; }
+  h1 { font-weight: 300; letter-spacing: .08em; font-size: clamp(28px, 5vw, 40px); margin: 0 0 8px; }
+  .lede { color: var(--muted); line-height: 1.6; margin: 0 0 32px; max-width: 56ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; transition: transform .15s, border-color .15s; }
+  a.card:hover { transform: translateY(-2px); border-color: var(--muted); }
+  .card h2 { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+  .swatch { height: 6px; border-radius: 3px; margin-bottom: 16px; }
+  .note { margin-top: 28px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Interactive Bloom</h1>
+  <p class="lede">Two real-time studies for an interactive floral installation. They react to a mouse, a finger or a webcam, so a visitor walking past the screen sets them in motion.</p>
+  <div class="grid">
+    <a class="card" href="petals/">
+      <div class="swatch" style="background:linear-gradient(90deg,#b9a4f0,#ffb199,#9fe3c6,#9cc9f5)"></div>
+      <h2>Drifting Petals</h2>
+      <p>3D mounds of petals lift and swirl as you move, and settle back when you leave.</p>
+    </a>
+    <a class="card" href="vines/">
+      <div class="swatch" style="background:linear-gradient(90deg,#6ed75f,#f07bc0,#7fd2f5)"></div>
+      <h2>Blooming Vines</h2>
+      <p>Glowing vines in the dark. Buds open as you approach, each playing a piano note.</p>
+    </a>
+  </div>
+  <p class="note">Press F inside a piece for exhibition mode, K for the camera.</p>
+</main>
+</body>
+</html>
