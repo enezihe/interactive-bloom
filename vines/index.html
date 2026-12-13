@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blooming Vines</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud">
+  <div class="label">Blooming Vines</div>
+  <div id="buttons">
+    <button id="btnSound" class="on">Sound: on</button>
+    <button id="btnCamera">Camera mode</button>
+    <button id="btnNew">New vines</button>
+    <button id="btnFullscreen">Fullscreen</button>
+  </div>
+</div>
+<div id="intro">
+  <div class="card">
+    <h1>Blooming Vines</h1>
+    <p>Budding vines wait in the dark. Bring the cursor or your finger close: the buds open, and every flower plays a piano note.</p>
+    <p>The glowing rings at the bottom are <b>floor markers</b>. Press one and its vine blooms from end to end.</p>
+    <p class="small">Camera mode follows your body's movement, as in a real installation (works when the page is served from localhost).</p>
+    <span class="go">Tap to begin</span>
+  </div>
+</div>
+<div id="toast"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
