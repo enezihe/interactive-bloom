@@ -1,5 +1,5 @@
 // Blooming Vines
-// Glowing vines grow from the top and bottom of a dark screen. Buds near a visitor open
+// Soft vines grow from the top and bottom of a white screen. Buds near a visitor open
 // into flowers, each playing a note from a pentatonic scale, then close again a few
 // seconds after the visitor moves on. Floor markers make a whole vine bloom at once.
 
@@ -21,9 +21,12 @@ const HOLD_NEAR = [1.6, 2.6], HOLD_BURST = [5, 8];
 const CAMERA_REACH = 0.75;   // camera cell reach, as a multiple of the cell size
 
 /* ---------- palette and sprites ---------- */
-// [hue, saturation, lightness]: pinks, blues, lilacs and near-whites
-const HUES = [[330, 90, 74], [315, 85, 72], [195, 95, 70], [265, 80, 76], [345, 95, 82], [210, 90, 82], [290, 70, 80], [185, 80, 85]];
-const WEIGHTS = [3, 2, 3, 2, 2, 2, 1, 1];
+// [hue, saturation, lightness]: the same pastel family as Drifting Petals
+// (lavender, peach, mint, sky blue, blush)
+const HUES = [[255, 72, 79], [250, 64, 72], [14, 100, 80], [13, 100, 74], [154, 56, 76], [157, 51, 66], [210, 81, 79], [211, 78, 72], [330, 80, 84]];
+const WEIGHTS = [2, 2, 2, 2, 2, 2, 2, 2, 1];
+const BG = '#fbf8fb';
+const INK = [150, 125, 190];   // soft lilac used for markers, rings and presence glows
 function pickColor() {
   const total = WEIGHTS.reduce((a, b) => a + b, 0), r = Math.random() * total;
   let s = 0;
@@ -36,34 +39,36 @@ function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width 
 function flowerSprite([h, s, l]) {
   const S = 128, c = makeCanvas(S), g = c.getContext('2d');
   g.translate(S / 2, S / 2);
-  g.shadowColor = `hsla(${h},${s}%,${l}%,0.9)`;
-  g.shadowBlur = 14;
+  // a soft drop shadow instead of a neon glow keeps the flower calm on a light background
+  g.shadowColor = 'rgba(110,80,130,0.16)';
+  g.shadowBlur = 8;
+  g.shadowOffsetY = 3;
   for (let i = 0; i < 5; i++) {
     g.save();
     g.rotate(i * Math.PI * 2 / 5 + rand(-0.08, 0.08));
     const grd = g.createRadialGradient(0, -10, 2, 0, -24, 32);
-    grd.addColorStop(0, 'rgba(255,255,255,0.97)');
-    grd.addColorStop(0.42, `hsla(${h},${s}%,${l}%,0.96)`);
-    grd.addColorStop(1, `hsla(${h},${s}%,${l - 24}%,0.92)`);
+    grd.addColorStop(0, `hsla(${h},${s}%,${Math.min(96, l + 14)}%,0.95)`);
+    grd.addColorStop(0.5, `hsla(${h},${s}%,${l}%,0.92)`);
+    grd.addColorStop(1, `hsla(${h},${s}%,${l - 8}%,0.88)`);
     g.fillStyle = grd;
     g.beginPath(); g.moveTo(0, 0);
     g.bezierCurveTo(-21, -9, -23, -40, -3, -44); g.quadraticCurveTo(0, -41, 3, -44);
     g.bezierCurveTo(23, -40, 21, -9, 0, 0); g.fill();
     g.restore();
   }
-  g.shadowBlur = 6; g.shadowColor = 'rgba(255,240,180,.95)'; g.fillStyle = 'rgb(255,246,205)';
+  g.shadowBlur = 2; g.shadowOffsetY = 0; g.shadowColor = 'rgba(200,150,90,.35)'; g.fillStyle = 'rgb(255,236,200)';
   for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * 5.5, Math.sin(a) * 5.5, 1.7, 0, 7); g.fill(); }
   return c;
 }
 function budSprite([h, s, l]) {
   const S = 48, c = makeCanvas(S), g = c.getContext('2d');
   g.translate(S / 2, S / 2);
-  g.shadowColor = `hsla(${h},${s}%,${l}%,1)`;
-  g.shadowBlur = 11;
+  g.shadowColor = 'rgba(110,80,130,0.14)';
+  g.shadowBlur = 5;
+  g.shadowOffsetY = 2;
   const grd = g.createRadialGradient(0, -3, 1, 0, 0, 10);
-  grd.addColorStop(0, '#fff');
-  grd.addColorStop(0.5, `hsl(${h},${s}%,${Math.min(92, l + 8)}%)`);
-  grd.addColorStop(1, `hsl(${h},${s}%,${l - 12}%)`);
+  grd.addColorStop(0, `hsl(${h},${s}%,${Math.min(96, l + 12)}%)`);
+  grd.addColorStop(1, `hsl(${h},${s}%,${l - 6}%)`);
   g.fillStyle = grd; g.beginPath(); g.ellipse(0, 0, 5.6, 8.4, 0, 0, 7); g.fill();
   return c;
 }
@@ -133,10 +138,11 @@ function renderStems() {
   g.scale(DPR, DPR); g.lineCap = 'round'; g.lineJoin = 'round';
   const path = L => { g.beginPath(); g.moveTo(L.p[0][0], L.p[0][1]); for (let i = 1; i < L.p.length; i++) g.lineTo(L.p[i][0], L.p[i][1]); };
   for (const v of vines) for (const L of v.lines) {
-    g.shadowColor = 'rgba(110,235,90,.85)'; g.shadowBlur = 10; g.strokeStyle = 'rgba(110,215,95,.95)'; g.lineWidth = L.w * SC; path(L); g.stroke();
+    g.shadowColor = 'rgba(90,120,95,.18)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5;
+    g.strokeStyle = 'rgba(150,190,155,.95)'; g.lineWidth = L.w * SC; path(L); g.stroke();
   }
-  g.shadowBlur = 0;
-  for (const v of vines) for (const L of v.lines) { g.strokeStyle = 'rgba(225,255,205,.55)'; g.lineWidth = Math.max(0.6, L.w * 0.35 * SC); path(L); g.stroke(); }
+  g.shadowBlur = 0; g.shadowOffsetY = 0;
+  for (const v of vines) for (const L of v.lines) { g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = Math.max(0.5, L.w * 0.3 * SC); path(L); g.stroke(); }
 }
 
 /* ---------- sound: synthesised piano ---------- */
@@ -334,18 +340,19 @@ function frame() {
 
   // draw
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
 
-  ctx.globalCompositeOperation = 'lighter';
+  // Additive blending ('lighter') makes glow on black but washes out to white on a light
+  // background, so everything is drawn with normal blending.
   for (const d of dust) {
     d.y -= d.v * dt;
     if (d.y < -5) { d.y = H + 5; d.x = rand(0, W); }
     const [h, s, l] = HUES[d.c];
-    ctx.globalAlpha = 0.12 + 0.12 * Math.sin(t * 1.5 + d.ph);
+    ctx.globalAlpha = 0.18 + 0.12 * Math.sin(t * 1.5 + d.ph);
     ctx.fillStyle = `hsl(${h},${s}%,${l}%)`;
     ctx.fillRect(d.x, d.y, d.s, d.s);
   }
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
   // the layer can be 0×0 if the page loaded before the window had a size
   if (stemLayer && stemLayer.width && stemLayer.height) ctx.drawImage(stemLayer, 0, 0, W, H);
 
@@ -353,11 +360,11 @@ function frame() {
   for (const m of markers) {
     const k = t - m.hit, pulse = 0.5 + 0.5 * Math.sin(t * 2 + m.ph), flash = k < 1.2 ? 1 - k / 1.2 : 0;
     ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1, 0.32);
-    ctx.shadowColor = 'rgba(170,255,150,.9)'; ctx.shadowBlur = 14;
-    ctx.strokeStyle = `rgba(190,255,170,${0.35 + 0.3 * pulse + 0.35 * flash})`; ctx.lineWidth = 2.2;
+    const [ir, ig, ib] = INK;
+    ctx.strokeStyle = `rgba(${ir},${ig},${ib},${0.3 + 0.25 * pulse + 0.35 * flash})`; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(0, 0, 28 * SC + pulse * 4, 0, 7); ctx.stroke();
-    ctx.strokeStyle = `rgba(190,255,170,${0.15 + 0.15 * pulse})`; ctx.beginPath(); ctx.arc(0, 0, 16 * SC, 0, 7); ctx.stroke();
-    if (flash > 0) { ctx.strokeStyle = `rgba(255,255,255,${flash * 0.7})`; ctx.beginPath(); ctx.arc(0, 0, 28 * SC + (1 - flash) * 90, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = `rgba(${ir},${ig},${ib},${0.12 + 0.12 * pulse})`; ctx.beginPath(); ctx.arc(0, 0, 16 * SC, 0, 7); ctx.stroke();
+    if (flash > 0) { ctx.strokeStyle = `rgba(${ir},${ig},${ib},${flash * 0.5})`; ctx.beginPath(); ctx.arc(0, 0, 28 * SC + (1 - flash) * 90, 0, 7); ctx.stroke(); }
     ctx.restore();
   }
 
@@ -383,7 +390,6 @@ function frame() {
   ctx.globalAlpha = 1;
 
   // particles
-  ctx.globalCompositeOperation = 'lighter';
   let j = 0;
   for (const p of particles) {
     p.life -= dt;
@@ -401,20 +407,20 @@ function frame() {
   for (const r of rings) {
     const k = (t - r.t0) / r.life;
     if (k >= 1) continue;
-    ctx.globalAlpha = (1 - k) * 0.35; ctx.strokeStyle = 'rgba(220,255,210,1)'; ctx.lineWidth = 1.5;
+    ctx.globalAlpha = (1 - k) * 0.3; ctx.strokeStyle = `rgb(${INK.join(',')})`; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(r.x, r.y, r.max * smooth(k), 0, 7); ctx.stroke();
     rings[j++] = r;
   }
   rings.length = j;
   const glow = (x, y, r, a) => {
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(200,255,220,${a})`); g.addColorStop(1, 'rgba(200,255,220,0)');
+    g.addColorStop(0, `rgba(${INK.join(',')},${a})`); g.addColorStop(1, `rgba(${INK.join(',')},0)`);
     ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   };
-  if (pointerOn) glow(pointer.x, pointer.y, PR, 0.07);
-  for (const c of camPoints) glow(c.x, c.y, c.r * 0.6, 0.05);
-  if (ghost) glow(ghost.x, ghost.y, ghost.r, 0.035);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  if (pointerOn) glow(pointer.x, pointer.y, PR, 0.08);
+  for (const c of camPoints) glow(c.x, c.y, c.r * 0.6, 0.06);
+  if (ghost) glow(ghost.x, ghost.y, ghost.r, 0.04);
+  ctx.globalAlpha = 1;
 
   requestAnimationFrame(frame);
 }

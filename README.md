@@ -5,7 +5,7 @@ Real-time studies for an interactive floral installation that runs in the browse
 | Piece | What happens | Built with |
 |---|---|---|
 | **Drifting Petals** (`petals/`) | Mounds of pastel petals rest in a soft-lit room. Movement lifts the nearby petals into a swirl; the longer it lasts, the more petals join in. When the visitor leaves, the petals glide back to their own mounds. | Three.js (WebGL), instanced meshes, CPU particle physics |
-| **Blooming Vines** (`vines/`) | Glowing vines grow across a dark screen. Buds near the visitor open into flowers, each playing a piano note, and close again a few seconds after the visitor moves on. Floor markers make a whole vine bloom in a wave. | Canvas 2D, Web Audio |
+| **Blooming Vines** (`vines/`) | Soft sage vines grow across a white wall. Buds near the visitor open into flowers, each playing a piano note, and close again a few seconds after the visitor moves on. Floor markers make a whole vine bloom in a wave. | Canvas 2D, Web Audio |
 
 Both pieces share the same webcam motion detector and exhibition mode.
 
@@ -56,6 +56,7 @@ It detects movement, not presence: a visitor who stands perfectly still fades ou
 
 - **Procedural vines:** sine-curved stems with alternating twigs, generated fresh on every load and drawn once into an offscreen layer.
 - **Bud state machine:** `bud → opening → open → closing → bud`. A nearby visitor keeps renewing the open time.
+- **Look:** the same pastel palette as Drifting Petals, with soft drop shadows instead of glow. Everything is drawn with normal blending, since additive blending would wash out to white on a light background.
 - **Sound:** a synthesised piano limited to C major pentatonic (C4–C7), so overlapping notes stay consonant. Higher flowers play higher notes, panned by horizontal position, with at most three notes per 150 ms.
 - **Idle mode:** after 12 seconds without visitors, an invisible "ghost" wanders the screen and keeps the vines softly blooming.
 
